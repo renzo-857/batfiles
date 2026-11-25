@@ -1,1 +1,1 @@
-scoop update && scoop update * && scoop cleanup * -k
+choco upgrade all -y
