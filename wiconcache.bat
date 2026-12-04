@@ -1,38 +1,19 @@
-:: Created by: Shawn Brink
-:: Created on: April 27, 2015
-:: Updated on January 25, 2024
-:: Tutorial: https://www.tenforums.com/tutorials/5645-rebuild-icon-cache-windows-10-a.html
-
-
 @echo off
-set iconcache=%localappdata%\IconCache.db
-set iconcache_x=%localappdata%\Microsoft\Windows\Explorer\iconcache*
 
-echo.
-echo The explorer process must be temporarily killed before deleting the IconCache.db file. 
-echo.
-echo Please SAVE ALL OPEN WORK before continuing.
-echo.
-pause
-echo.
-If exist "%iconcache%" goto delete
-echo.
-echo The %localappdata%\IconCache.db file has already been deleted.
-echo. 
-If exist "%iconcache_x%" goto delete
-echo.
-echo The %localappdata%\Microsoft\Windows\Explorer\IconCache_*.db files have already been deleted.
-echo.
-exit /B
+echo Stopping Explorer...
+taskkill /f /im explorer.exe >nul 2>&1
+timeout /t 5 /nobreak >nul
 
+echo Deleting icon cache...
+attrib -h -s -r "%localappdata%\IconCache.db" >nul 2>&1
+del /f /q "%localappdata%\IconCache.db" >nul 2>&1
+del /f /q "%localappdata%\Microsoft\Windows\Explorer\iconcache*" >nul 2>&1
 
-:delete
-echo.
-echo Attempting to delete IconCache.db files...
-echo.
-ie4uinit.exe -show
-taskkill /IM explorer.exe /F 
-timeout /t 2 >nul
-del /A /F /Q "%iconcache%"
-del /A /F /Q "%iconcache_x%"
+echo Deleting thumbnail cache...
+del /f /q "%localappdata%\Microsoft\Windows\Explorer\thumbcache*" >nul 2>&1
+
+echo Starting Explorer...
 start explorer.exe
+
+echo Done.
+pause
